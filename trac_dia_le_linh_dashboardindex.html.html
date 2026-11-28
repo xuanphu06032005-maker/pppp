@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trắc Địa Lê Linh — Marketing Performance Dashboard</title>
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN (cấu hình an toàn qua onload để tránh ReferenceError) -->
+  <script>
+    function applyTailwindConfig() {
+      try {
+        if (typeof window.tailwind !== 'undefined') {
+          window.tailwind.config = {
+            theme: {
+              extend: {
+                fontFamily: {
+                  sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+                },
+                colors: {
+                  canvas: '#F4F7FB',
+                  primary: '#1D4ED8',
+                  tealbi: '#0F766E',
+                  amberbi: '#D97706',
+                  dangerbi: '#DC2626',
+                },
+              },
+            },
+          };
+        }
+      } catch (err) {
+        console.warn('Không thể áp dụng cấu hình Tailwind tùy chỉnh:', err);
+      }
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com" onload="applyTailwindConfig()"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    applyTailwindConfig();
+  </script>
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Heatmap cell transition */
+    .hm-cell {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .hm-cell:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 2px #1D4ED8;
+      z-index: 10;
+      position: relative;
+    }
+
+    /* Print optimization */
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+      .tab-panel:last-of-type { page-break-after: auto; }
+      .bi-card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <!-- Surveying Target Logo SVG -->
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-700 to-teal-700 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+              <line x1="12" y1="2" x2="12" y2="6"></line>
+              <line x1="12" y1="18" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="6" y2="12"></line>
+              <line x1="18" y1="12" x2="22" y2="12"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+                TRẮC ĐỊA LÊ LINH — MARKETING PERFORMANCE DASHBOARD
+              </h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                BI Executive
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span>Kế hoạch Internet Marketing: <strong class="text-slate-700">26/10/2026 – 20/12/2026</strong> (56 ngày · REAN)</span>
+              <span class="hidden sm:inline text-slate-300">|</span>
+              <span class="inline-flex items-center gap-1 text-teal-700 font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Dữ liệu thực tế đã nạp: Google Ads Search (25/10 – 23/11/2026)
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <button id="btnOpenModal" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            Cập nhật số liệu thực tế (FB / TikTok / GA4 / CRM)
+          </button>
+          <button id="btnPrint" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            In / Chụp báo cáo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STICKY 4 TABS ==================== -->
+    <div class="border-t border-slate-200 bg-slate-50/80 no-print">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="flex items-center gap-1 overflow-x-auto py-1.5" role="tablist" aria-label="Điều hướng Dashboard">
+          <button data-tab="tab1" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-blue-700 text-white shadow-sm">
+            1. Tổng quan & 13 KPI
+          </button>
+          <button data-tab="tab2" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            2. Google Ads Thực tế (25/10–23/11)
+          </button>
+          <button data-tab="tab3" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            3. Phễu REAN & Đa kênh
+          </button>
+          <button data-tab="tab4" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            4. Chẩn đoán & Tối ưu (Audit)
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ================================================================
+         TAB 1: TỔNG QUAN CHIẾN DỊCH & 13 KPI
+         ================================================================ -->
+    <section id="tab1" class="tab-panel space-y-6">
+      <!-- Data Integrity Banner -->
+      <div class="bi-card bg-blue-50/90 border border-blue-200 border-l-4 border-l-blue-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-blue-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong class="text-slate-900">Minh bạch nguồn dữ liệu:</strong>
+            Hệ thống đã nạp chính xác 100% dữ liệu thực tế từ <strong>7 thẻ báo cáo Google Ads (25/10 – 23/11/2026)</strong>.
+            Các chỉ số của <em>Facebook, TikTok, GA4, Search Console và CRM</em> chưa có file báo cáo nên hiển thị theo <strong>Chỉ tiêu Kế hoạch</strong> và trạng thái <em>Chờ dữ liệu ("—")</em>.
+            Bấm <strong>"Cập nhật số liệu thực tế"</strong> ở góc trên để bổ sung khi có số thật.
+          </div>
+        </div>
+        <span id="customDataBadge" class="hidden shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+          Đã nạp số liệu bổ sung
+        </span>
+      </div>
+
+      <!-- Row of 6 Scorecards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Card 1: Doanh thu -->
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">1. Doanh thu mục tiêu</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Kinh doanh</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">250.000.000 đ</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Thiết bị: 240tr · Dịch vụ: 10tr &nbsp;|&nbsp; T11: 150tr · T12: 100tr</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Thực tế (CRM):</span>
+              <span id="scRevActual" class="font-bold text-slate-400">Chưa nhập CRM</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div id="scRevBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Tổng đơn hàng -->
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">2. Tổng đơn hàng mục tiêu</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Kinh doanh</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">≥ 68 đơn</span>
+              <span class="text-xs font-medium text-slate-500">(≈ 1,2 đơn/ngày)</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">48 thiết bị · 20 dịch vụ &nbsp;|&nbsp; 43 khách mới · 25 khách cũ</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Thực tế (CRM):</span>
+              <span id="scOrdActual" class="font-bold text-slate-400">Chưa nhập CRM</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div id="scOrdBar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Chi phí Google Ads -->
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">3. Chi phí Google Ads (Thực tế / KH)</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã nạp Ads</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
+              <span class="text-2xl font-extrabold text-blue-700">147.415 đ</span>
+              <span class="text-sm font-semibold text-slate-400">/ 9.000.000 đ</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Tổng ngân sách KH: 10.600.000 đ (Paid chiếm 84,91% ≤ 85%)</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Tiến độ giải ngân Paid Ads:</span>
+              <span class="font-bold text-amber-600">1,64%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div class="h-full bg-amber-500 rounded-full" style="width: 1.64%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Hiệu suất Google Ads thực tế -->
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">4. Hiệu suất Google Ads thực tế</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">25/10–23/11</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2 flex-wrap">
+              <span class="text-2xl font-extrabold text-slate-900">16 nhấp</span>
+              <span class="text-sm font-medium text-slate-500">/ 143 hiển thị</span>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">CTR 11,19%</span>
+              <span class="text-xs text-slate-600">CPC TB: <strong class="text-slate-900">9.213 đ</strong> (9,21 N đ)</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Nhóm 1: Máy thủy bình (Khớp cụm từ)</span>
+            <span class="text-emerald-700 font-semibold">CTR tốt</span>
+          </div>
+        </div>
+
+        <!-- Card 5: Chuyển đổi & Phễu Website -->
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">5. Chuyển đổi & Phễu Website</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200">Cảnh báo Ads</span>
+            </div>
+            <div class="mt-2 text-sm font-bold text-slate-900 leading-snug">
+              3.400 traffic → 68 báo giá (2%) → 48 đơn TB (70,6%)
+            </div>
+            <div class="mt-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-red-100 text-red-700">
+                Tỷ lệ chuyển đổi Google Ads: 0,00%
+              </span>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Báo giá thực tế (CRM):</span>
+            <span id="scQuotesActual" class="font-bold text-slate-400">Chưa nhập CRM</span>
+          </div>
+        </div>
+
+        <!-- Card 6: Hiệu suất MER / ROAS -->
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">6. Doanh thu / Chi phí Ads (MER)</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700">Hiệu quả đầu tư</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-teal-700">≥ 27,78 lần</span>
+              <span class="text-xs text-slate-500">(250tr ÷ 9tr)</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Trên tổng NS: 23,58 lần · CPL KH: 132.353 đ (trần ≤ 500k)</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">MER thực tế hiện tại:</span>
+            <span id="scMerActual" class="font-bold text-slate-400">Chờ dữ liệu doanh thu</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Grid: REAN Combo + Budget Doughnut -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="bi-card lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Phân bổ Doanh thu mục tiêu, Số đơn & Ngân sách Ads theo 3 giai đoạn REAN</h2>
+              <p class="text-xs text-slate-500">Tổng kế hoạch 56 ngày (26/10 – 20/12/2026): 250 triệu đ · 68 đơn · 9 triệu đ Paid Ads</p>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartReanCombo"></canvas>
+          </div>
+        </div>
+
+        <div class="bi-card lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Dự toán Ngân sách Tổng thể</h2>
+            <p class="text-xs text-slate-500 mb-3">Tổng cộng: <strong class="text-slate-800">10.600.000 VNĐ</strong> (Paid Ads 84,91% ≤ 85%)</p>
+          </div>
+          <div class="relative h-56 w-full flex items-center justify-center">
+            <canvas id="chartBudgetDoughnut"></canvas>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-700 shrink-0"></span>Google Ads: 9,0tr (84,91%)</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 shrink-0"></span>Website/KT: 0,6tr (5,66%)</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>Sản xuất ND: 0,6tr (5,66%)</div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>Dự phòng: 0,4tr (3,77%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13 KPIs Master Table -->
+      <div class="bi-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Bảng theo dõi Hệ thống 13 KPI tổng hợp (Mục 4.1.5)</h2>
+            <p class="text-xs text-slate-500">Tự động cập nhật tiến độ và trạng thái khi bạn nhập số liệu thực tế từ FB / TikTok / GA4 / Search Console / CRM</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 no-print" id="kpiFilterGroup">
+            <button data-kpi-filter="all" class="kpi-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 text-white cursor-pointer">Tất cả (13)</button>
+            <button data-kpi-filter="Kinh doanh" class="kpi-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Kinh doanh (3)</button>
+            <button data-kpi-filter="Marketing" class="kpi-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Marketing (5)</button>
+            <button data-kpi-filter="Truyền thông" class="kpi-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Truyền thông (5)</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">STT</th>
+                <th class="py-3 px-4 font-semibold">Nhóm</th>
+                <th class="py-3 px-4 font-semibold">Chỉ số KPI</th>
+                <th class="py-3 px-4 font-semibold">Chỉ tiêu kế hoạch</th>
+                <th class="py-3 px-4 font-semibold">Thực tế</th>
+                <th class="py-3 px-4 font-semibold min-w-[120px]">Tiến độ</th>
+                <th class="py-3 px-4 font-semibold">Công cụ đo</th>
+                <th class="py-3 px-4 font-semibold">Tần suất</th>
+                <th class="py-3 px-4 font-semibold">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="kpiTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: GOOGLE ADS THỰC TẾ (25/10 – 23/11/2026)
+         ================================================================ -->
+    <section id="tab2" class="tab-panel hidden space-y-6">
+      <!-- 5 Actual Google Ads Scorecards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-[11px] font-semibold uppercase text-slate-500">Lượt hiển thị</span>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">143</div>
+          <div class="text-[11px] text-slate-500 mt-1">25/10 – 23/11/2026</div>
+        </div>
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-[11px] font-semibold uppercase text-slate-500">Lần nhấp</span>
+          <div class="text-2xl font-extrabold text-blue-700 mt-1">16</div>
+          <div class="text-[11px] text-slate-500 mt-1">Desktop: 11 · Mobile: 5</div>
+        </div>
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-[11px] font-semibold uppercase text-slate-500">CTR trung bình</span>
+          <div class="text-2xl font-extrabold text-emerald-700 mt-1">11,19%</div>
+          <div class="text-[11px] text-emerald-600 font-medium mt-1">Đánh giá: Tốt</div>
+        </div>
+        <div class="bi-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <span class="text-[11px] font-semibold uppercase text-slate-500">CPC trung bình</span>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">9.213 đ</div>
+          <div class="text-[11px] text-slate-500 mt-1">Hiển thị thẻ: 9,21 N đ</div>
+        </div>
+        <div class="bi-card bg-white rounded-2xl border border-red-200 p-4 shadow-sm col-span-2 sm:col-span-1">
+          <span class="text-[11px] font-semibold uppercase text-slate-500">Chi phí · Chuyển đổi</span>
+          <div class="text-xl font-extrabold text-slate-900 mt-1">147.415 đ</div>
+          <div class="mt-1">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-700">Chuyển đổi: 0,00%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area 1: Ad Preview + Device Performance -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Ad Copy Simulation -->
+        <div class="bi-card lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Mẫu Quảng cáo đang chạy (Nhóm quảng cáo 1)</h2>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Bật · Đủ điều kiện
+              </span>
+            </div>
+            <!-- Google SERP Box -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="px-1.5 py-0.5 rounded border border-emerald-700 text-emerald-800 font-bold text-[10px]">Quảng cáo</span>
+                <span class="text-emerald-800 font-medium">maytracdia.store/thuybinh/tracdia</span>
+              </div>
+              <div class="text-base font-semibold text-blue-800 leading-snug">
+                Máy thủy bình Topcon | Máy thủy bình Leica | Máy thủy bình Sokkia
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                Bảo hành lên tới 3 năm, hiệu chỉnh kiểm nghiệm miễn phí 12 tháng. Đội ngũ kỹ thuật hỗ trợ 24/7, giá chỉ từ 3tr, nhập khẩu chính hãng, miễn phí vận chuyển.
+              </p>
+              <div class="text-[11px] text-slate-500 pt-1">
+                Miễn phí kiểm định · Giao nhanh nội thành · Bảo hành sau sửa chữa · Miễn phí vận...
+              </div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-1 pt-2 border-t border-slate-200/80 text-xs font-medium text-blue-700">
+                <div>Máy thủy bình Comnav</div>
+                <div>Máy thủy bình BOSCH</div>
+                <div>Máy thủy bình Nikon</div>
+                <div>Máy thủy bình Topcon</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Discrepancy Alert -->
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 space-y-1">
+            <div class="font-bold flex items-center gap-1.5 text-amber-800">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              Cảnh báo 2 điểm lệch so với Đề án Trắc Địa Lê Linh:
+            </div>
+            <ul class="list-disc pl-5 space-y-0.5 text-amber-900/90">
+              <li><strong>Tên miền:</strong> Mẫu Ads dẫn về <code class="bg-amber-100 px-1 rounded">maytracdia.store</code>, trong khi Phần 2 & Phần 6 chốt gom về <code class="bg-amber-100 px-1 rounded">tracdialelinh.com</code>.</li>
+              <li><strong>Chính sách hậu mãi:</strong> Mẫu Ads ghi <em>"Bảo hành lên tới 3 năm, hiệu chỉnh miễn phí 12 tháng"</em>, khác với <em>"kiểm định/bảo hành tới 5 năm"</em> trong báo cáo.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Device Performance -->
+        <div class="bi-card lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Hiệu suất theo Thiết bị</h2>
+            <p class="text-xs text-slate-500 mb-3">Máy tính chiếm 68,8% lượt nhấp (CTR ước tính ~15,1%, gấp đôi Di động ~7,1%)</p>
+            <div class="relative h-52 w-full">
+              <canvas id="chartDevices"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 border-y border-slate-200">
+                  <th class="py-2 px-3 text-left">Thiết bị</th>
+                  <th class="py-2 px-3 text-right">Chi phí</th>
+                  <th class="py-2 px-3 text-right">Hiển thị</th>
+                  <th class="py-2 px-3 text-right">Lần nhấp</th>
+                  <th class="py-2 px-3 text-right">CTR ước tính</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-slate-800">Máy tính (Desktop)</td>
+                  <td class="py-2 px-3 text-right">69,0% (~101.716 đ)</td>
+                  <td class="py-2 px-3 text-right">51,0% (~73)</td>
+                  <td class="py-2 px-3 text-right font-bold text-blue-700">68,8% (11)</td>
+                  <td class="py-2 px-3 text-right font-semibold text-emerald-700">~15,1%</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-slate-800">Di động (Mobile)</td>
+                  <td class="py-2 px-3 text-right">31,0% (~45.699 đ)</td>
+                  <td class="py-2 px-3 text-right">49,0% (~70)</td>
+                  <td class="py-2 px-3 text-right font-bold text-slate-700">31,3% (5)</td>
+                  <td class="py-2 px-3 text-right text-slate-600">~7,1%</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 text-slate-500">Máy tính bảng (Tablet)</td>
+                  <td class="py-2 px-3 text-right text-slate-400">0,0%</td>
+                  <td class="py-2 px-3 text-right text-slate-400">0,0%</td>
+                  <td class="py-2 px-3 text-right text-slate-400">0,0% (0)</td>
+                  <td class="py-2 px-3 text-right text-slate-400">—</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="text-[11px] text-slate-500 mt-2">* Hệ số điều chỉnh giá thầu theo thiết bị: chưa thiết lập.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area 2: Keywords Table + Search Terms -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Keywords -->
+        <div class="bi-card lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Hiệu suất Từ khóa Khớp cụm từ (Trang 1/3)</h2>
+            <p class="text-xs text-slate-500 mb-3">3 từ khóa nhóm thủy bình chiếm 100% chi phí (147.415 đ) và 100% lượt nhấp (16 nhấp)</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase border-y border-slate-200">
+                    <th class="py-2.5 px-3 text-left">Từ khóa</th>
+                    <th class="py-2.5 px-3 text-right">Chi phí</th>
+                    <th class="py-2.5 px-3 text-left w-28">Tỷ trọng</th>
+                    <th class="py-2.5 px-3 text-right">Nhấp</th>
+                    <th class="py-2.5 px-3 text-right">CTR</th>
+                    <th class="py-2.5 px-3 text-right">CPC TB</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-blue-700">"thủy bình"</td>
+                    <td class="py-2.5 px-3 text-right font-semibold">91.049 đ</td>
+                    <td class="py-2.5 px-3">
+                      <div class="flex items-center gap-1.5">
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-blue-600" style="width:61.8%"></div></div>
+                        <span class="text-[11px] text-slate-500">61,8%</span>
+                      </div>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-bold">10</td>
+                    <td class="py-2.5 px-3 text-right">10,87%</td>
+                    <td class="py-2.5 px-3 text-right">9.105 đ</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-blue-700">"máy thủy bình"</td>
+                    <td class="py-2.5 px-3 text-right font-semibold">46.444 đ</td>
+                    <td class="py-2.5 px-3">
+                      <div class="flex items-center gap-1.5">
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-blue-500" style="width:31.5%"></div></div>
+                        <span class="text-[11px] text-slate-500">31,5%</span>
+                      </div>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-bold">5</td>
+                    <td class="py-2.5 px-3 text-right">12,82%</td>
+                    <td class="py-2.5 px-3 text-right">9.289 đ</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-semibold text-blue-700">"thủy bình điện tử"</td>
+                    <td class="py-2.5 px-3 text-right font-semibold">9.922 đ</td>
+                    <td class="py-2.5 px-3">
+                      <div class="flex items-center gap-1.5">
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-teal-500" style="width:6.7%"></div></div>
+                        <span class="text-[11px] text-slate-500">6,7%</span>
+                      </div>
+                    </td>
+                    <td class="py-2.5 px-3 text-right font-bold">1</td>
+                    <td class="py-2.5 px-3 text-right text-emerald-700 font-semibold">16,67%</td>
+                    <td class="py-2.5 px-3 text-right">9.922 đ</td>
+                  </tr>
+                  <tr class="text-slate-400">
+                    <td class="py-2.5 px-3">"leica na320"</td>
+                    <td class="py-2.5 px-3 text-right">0 đ</td>
+                    <td class="py-2.5 px-3">0,0%</td>
+                    <td class="py-2.5 px-3 text-right">0</td>
+                    <td class="py-2.5 px-3 text-right">0,00%</td>
+                    <td class="py-2.5 px-3 text-right">—</td>
+                  </tr>
+                  <tr class="text-slate-400">
+                    <td class="py-2.5 px-3">"leica na332"</td>
+                    <td class="py-2.5 px-3 text-right">0 đ</td>
+                    <td class="py-2.5 px-3">0,0%</td>
+                    <td class="py-2.5 px-3 text-right">0</td>
+                    <td class="py-2.5 px-3 text-right">0,00%</td>
+                    <td class="py-2.5 px-3 text-right">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3 pt-2 border-t border-slate-100">
+            * Tổng 5 từ khóa trang 1/3 = <strong>147.415 đ</strong> (100% chi phí) và <strong>16 nhấp</strong> (100% lượt nhấp); 6 lượt hiển thị còn lại (143 − 137) nằm ở các từ khóa không có nhấp tại trang 2–3.
+          </p>
+        </div>
+
+        <!-- Search Terms -->
+        <div class="bi-card lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">12 Cụm từ Tìm kiếm hàng đầu</h2>
+                <p class="text-xs text-slate-500">Phân loại theo ý định mua sắm để lọc từ khóa phủ định</p>
+              </div>
+              <div class="flex items-center gap-1 no-print" id="stFilterGroup">
+                <button data-st-filter="all" class="st-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-700 text-white cursor-pointer">Tất cả (12)</button>
+                <button data-st-filter="buy" class="st-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 cursor-pointer">Ý định mua (7)</button>
+                <button data-st-filter="info" class="st-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 cursor-pointer">Hỏi kiến thức (5)</button>
+              </div>
+            </div>
+            <div id="searchTermsContainer" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Negative Keywords Copy Box -->
+          <div class="rounded-xl bg-red-50/80 border border-red-200 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-red-800">Đề xuất danh sách Từ khóa Phủ định (Negative Keywords):</span>
+              <button id="btnCopyNeg" type="button" class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-red-100 text-red-700 border border-red-300 text-[11px] font-semibold cursor-pointer transition">
+                Sao chép nhanh
+              </button>
+            </div>
+            <code id="negKeywordsText" class="block text-xs text-red-900 bg-white/80 rounded-lg p-2 border border-red-100">
+              "để làm gì", "dùng làm gì", "cách chỉnh", "cách sử dụng", "bắn cao độ"
+            </code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area 3: Demographics Heatmap + Day & Hour Heatmap -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Demographics Heatmap -->
+        <div class="bi-card lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Bản đồ nhiệt Nhân khẩu học (Lượt hiển thị)</h2>
+            <p class="text-xs text-slate-500 mt-0.5 mb-4">Dựa trên 73% lượt hiển thị đã xác định được giới tính và độ tuổi (mức độ tương đối theo Google Ads).</p>
+            <div id="demoHeatmap" class="overflow-x-auto"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Nhóm nổi bật nhất: <strong class="text-blue-700">Nam 35–44 tuổi</strong></span>
+            <div class="flex items-center gap-1">
+              <span>Ít</span>
+              <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-200"></span>
+              <span class="w-3.5 h-3.5 rounded bg-blue-100"></span>
+              <span class="w-3.5 h-3.5 rounded bg-blue-300"></span>
+              <span class="w-3.5 h-3.5 rounded bg-blue-500"></span>
+              <span class="w-3.5 h-3.5 rounded bg-blue-700"></span>
+              <span>Nhiều</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Day & Hour Heatmap -->
+        <div class="bi-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Bản đồ nhiệt Ngày & Giờ hiển thị (7 ngày × 24 giờ)</h2>
+            <p class="text-xs text-slate-500 mt-0.5 mb-3">Tái hiện chính xác mật độ hiển thị thực tế giai đoạn 25/10 – 23/11/2026</p>
+            <div id="dayHourHeatmap" class="overflow-x-auto"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600">
+            <strong class="text-slate-900">Nhận xét:</strong> Chiến dịch mới ghi nhận hiển thị tập trung vào <strong>chiều Thứ 6 (13h–18h)</strong> và <strong>sáng–đầu chiều Thứ 7 (08h–15h)</strong>; CN và T2–T5 không có hiển thị. Cần mở rộng lịch chạy sang T2–T5 giờ hành chính (08h00–17h30).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: PHỄU REAN, NỘI DUNG & ĐA KÊNH
+         ================================================================ -->
+    <section id="tab3" class="tab-panel hidden space-y-6">
+      <!-- Visual Funnel -->
+      <div class="bi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-1">Phễu Chuyển đổi Kế hoạch (26/10 – 20/12/2026)</h2>
+        <p class="text-xs text-slate-500 mb-4">Liên kết xuyên suốt từ Truyền thông → Marketing → Doanh thu Kinh doanh</p>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-stretch">
+          <div class="rounded-xl bg-blue-50 border border-blue-200 p-4 flex flex-col justify-between">
+            <span class="text-[11px] font-bold uppercase text-blue-700">Tầng 1 · Truyền thông</span>
+            <div class="text-lg font-extrabold text-slate-900 mt-1">10.000 lượt xem MXH</div>
+            <p class="text-xs text-slate-600 mt-1">5.000 TikTok + 5.000 Facebook · +30% Click Web (3.820 → 4.966)</p>
+          </div>
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4 flex flex-col justify-between">
+            <span class="text-[11px] font-bold uppercase text-indigo-700">Tầng 2 · Thu hút Website</span>
+            <div class="text-lg font-extrabold text-slate-900 mt-1">3.400 traffic chất lượng</div>
+            <p class="text-xs text-slate-600 mt-1">≈ 61 lượt/ngày · ≥ 15% từ mạng xã hội (≈ 510 phiên)</p>
+          </div>
+          <div class="rounded-xl bg-teal-50 border border-teal-200 p-4 flex flex-col justify-between">
+            <span class="text-[11px] font-bold uppercase text-teal-700">Tầng 3 · Lead / Báo giá</span>
+            <div class="text-lg font-extrabold text-slate-900 mt-1">68 yêu cầu báo giá</div>
+            <p class="text-xs text-slate-600 mt-1">Tỷ lệ Truy cập → Báo giá: <strong>2,0%</strong> · Phản hồi ≤ 2 giờ</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-300 p-4 flex flex-col justify-between">
+            <span class="text-[11px] font-bold uppercase text-emerald-800">Tầng 4 · Chốt đơn & Doanh thu</span>
+            <div class="text-lg font-extrabold text-emerald-800 mt-1">250.000.000 VNĐ</div>
+            <p class="text-xs text-slate-700 mt-1">48 đơn TB (chốt 70,6%, AOV 5tr) + 20 đơn DV (500k) = <strong>68 đơn</strong> (43 mới / 25 cũ)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- REAN 3-Phase Detail Table -->
+      <div class="bi-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Bảng phân bổ chỉ tiêu chi tiết theo 3 giai đoạn REAN (Bảng 4.1.6)</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200">
+                <th class="py-3 px-4 text-left">Chỉ tiêu</th>
+                <th class="py-3 px-4 text-right">Reach (26/10–05/11 · 11d)</th>
+                <th class="py-3 px-4 text-right">Engage (06/11–25/11 · 20d)</th>
+                <th class="py-3 px-4 text-right">Activate–Nurture (26/11–20/12 · 25d)</th>
+                <th class="py-3 px-4 text-right bg-blue-50/70 text-blue-800">Tổng toàn kỳ</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="font-semibold"><td class="py-2.5 px-4">Doanh thu mục tiêu</td><td class="py-2.5 px-4 text-right">21.000.000 đ</td><td class="py-2.5 px-4 text-right">88.000.000 đ</td><td class="py-2.5 px-4 text-right">141.000.000 đ</td><td class="py-2.5 px-4 text-right bg-blue-50/40 text-blue-800 font-bold">250.000.000 đ</td></tr>
+              <tr><td class="py-2.5 px-4">Đơn thiết bị / Đơn dịch vụ</td><td class="py-2.5 px-4 text-right">4 / 2 (Tổng 6)</td><td class="py-2.5 px-4 text-right">17 / 6 (Tổng 23)</td><td class="py-2.5 px-4 text-right">27 / 12 (Tổng 39)</td><td class="py-2.5 px-4 text-right bg-blue-50/40 font-semibold">48 / 20 (Tổng 68)</td></tr>
+              <tr><td class="py-2.5 px-4">Đơn khách mới / khách cũ</td><td class="py-2.5 px-4 text-right">4 / 2</td><td class="py-2.5 px-4 text-right">15 / 8</td><td class="py-2.5 px-4 text-right">24 / 15</td><td class="py-2.5 px-4 text-right bg-blue-50/40 font-semibold">43 / 25</td></tr>
+              <tr><td class="py-2.5 px-4">Lượt truy cập chất lượng (GA4)</td><td class="py-2.5 px-4 text-right">600 (≈55/ngày)</td><td class="py-2.5 px-4 text-right">1.260 (63/ngày)</td><td class="py-2.5 px-4 text-right">1.540 (≈62/ngày)</td><td class="py-2.5 px-4 text-right bg-blue-50/40 font-semibold">3.400</td></tr>
+              <tr><td class="py-2.5 px-4">Yêu cầu báo giá đủ chuẩn (CR)</td><td class="py-2.5 px-4 text-right">7 (≈1,2%)</td><td class="py-2.5 px-4 text-right">24 (≈1,9%)</td><td class="py-2.5 px-4 text-right">37 (≈2,4%)</td><td class="py-2.5 px-4 text-right bg-blue-50/40 font-semibold">68 (2,0%)</td></tr>
+              <tr><td class="py-2.5 px-4">Tỷ lệ chốt từ báo giá (thiết bị)</td><td class="py-2.5 px-4 text-right">57,1%</td><td class="py-2.5 px-4 text-right">70,8%</td><td class="py-2.5 px-4 text-right">73,0%</td><td class="py-2.5 px-4 text-right bg-blue-50/40 font-semibold">70,6%</td></tr>
+              <tr><td class="py-2.5 px-4">Lượt xem TikTok / Facebook</td><td class="py-2.5 px-4 text-right">1.400 / 1.200</td><td class="py-2.5 px-4 text-right">2.000 / 2.000</td><td class="py-2.5 px-4 text-right">1.600 / 1.800</td><td class="py-2.5 px-4 text-right bg-blue-50/40 font-semibold">5.000 / 5.000</td></tr>
+              <tr><td class="py-2.5 px-4">Nội dung TikTok / Facebook</td><td class="py-2.5 px-4 text-right">7 / 7</td><td class="py-2.5 px-4 text-right">8 / 8</td><td class="py-2.5 px-4 text-right">9 / 9</td><td class="py-2.5 px-4 text-right bg-blue-50/40 font-semibold">24 / 24</td></tr>
+              <tr><td class="py-2.5 px-4">Chi phí Google Ads (CPL kế hoạch)</td><td class="py-2.5 px-4 text-right">2,5tr (≈357k)</td><td class="py-2.5 px-4 text-right">2,5tr (≈104k)</td><td class="py-2.5 px-4 text-right">4,0tr (≈108k)</td><td class="py-2.5 px-4 text-right bg-blue-50/40 font-semibold">9,0tr (≈132k)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Content Pillars Chart + 4 Channel Status Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="bi-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Phân bổ 4 Trụ cột Nội dung (Content Pillars) theo 3 giai đoạn</h2>
+          <p class="text-xs text-slate-500 mb-3">Tỷ trọng kế hoạch (%) trên hệ thống bài viết Facebook & video TikTok</p>
+          <div class="relative h-64 w-full">
+            <canvas id="chartPillars"></canvas>
+          </div>
+          <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <strong>Lưu ý kiểm soát nội dung:</strong> Tổng bài kế hoạch mỗi kênh = 24 bài (7 + 8 + 9). Tỷ lệ Pillar a + b hiện phân bổ là 13/24 bài (<strong>54,2%</strong>), cần tăng thêm 2 bài chuyên môn để đảm bảo KPI <strong>≥ 60%</strong> (15/24 = 62,5%).
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+          <div class="bi-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Website & Google Search Ads</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Đã có dữ liệu Ads</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">Kế hoạch: <code class="text-blue-700">tracdialelinh.com</code> · Thực tế Ads đang trỏ <code class="text-amber-700">maytracdia.store</code>. Đã chi 147.415 đ (16 nhấp, CTR 11,19%).</p>
+          </div>
+          <div class="bi-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Facebook Fanpage</span>
+              <span id="chFbStatus" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Chờ dữ liệu</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">Mục tiêu: 24 bài · ≥ 5.000 lượt xem · Tương tác ≥ 5% · 100% duyệt thông số kỹ thuật.</p>
+          </div>
+          <div class="bi-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">TikTok</span>
+              <span id="chTtStatus" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Chờ dữ liệu</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">Mục tiêu: 24 video ngắn thực chiến · ≥ 5.000 lượt xem · Tương tác ≥ 5% · Gắn Bio Link form báo giá.</p>
+          </div>
+          <div class="bi-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Zalo / Hotline & CRM</span>
+              <span id="chCrmStatus" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Chờ dữ liệu</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">Mục tiêu: Phản hồi ≤ 2 giờ làm việc · Hài lòng ≥ 4,5/5 · ≥ 25 đơn từ khách hàng cũ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: CHẨN ĐOÁN LỆCH CHUẨN & KẾ HOẠCH TỐI ƯU (AUDIT)
+         ================================================================ -->
+    <section id="tab4" class="tab-panel hidden space-y-5">
+      <div class="bi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Chẩn đoán lệch chuẩn & Kế hoạch hành động Tối ưu (Audit)</h2>
+          <p class="text-xs text-slate-500">Tổng hợp từ đối chiếu trực tiếp 7 thẻ Google Ads thực tế với Đề án Phần 1–6</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 no-print" id="auditFilterGroup">
+          <button data-audit-filter="all" class="audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 text-white cursor-pointer">Tất cả (6)</button>
+          <button data-audit-filter="KHẨN CẤP" class="audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 cursor-pointer">Khẩn cấp (2)</button>
+          <button data-audit-filter="CAO" class="audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 cursor-pointer">Cao (2)</button>
+          <button data-audit-filter="TRUNG BÌNH" class="audit-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 cursor-pointer">Trung bình (2)</button>
+        </div>
+      </div>
+
+      <div id="auditCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL CẬP NHẬT SỐ LIỆU THỰC TẾ ==================== -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Cập nhật số liệu thực tế (FB / TikTok / GA4 / GSC / CRM)</h3>
+          <p class="text-xs text-slate-500">Để trống các ô chưa có dữ liệu. Hệ thống tự động tính lại % đạt KPI và lưu trên trình duyệt.</p>
+        </div>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="actualDataForm" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Doanh thu thiết bị (VNĐ)</label>
+          <input type="number" name="revDevice" min="0" placeholder="VD: 120000000" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Doanh thu dịch vụ (VNĐ)</label>
+          <input type="number" name="revService" min="0" placeholder="VD: 5000000" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Số đơn thiết bị</label>
+          <input type="number" name="ordDevice" min="0" placeholder="VD: 24" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Số đơn dịch vụ</label>
+          <input type="number" name="ordService" min="0" placeholder="VD: 10" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Đơn từ khách mới</label>
+          <input type="number" name="ordNew" min="0" placeholder="VD: 20" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Đơn từ khách cũ</label>
+          <input type="number" name="ordOld" min="0" placeholder="VD: 14" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Yêu cầu báo giá đủ chuẩn</label>
+          <input type="number" name="quotes" min="0" placeholder="VD: 35" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Lượt truy cập chất lượng (GA4)</label>
+          <input type="number" name="traffic" min="0" placeholder="VD: 1800" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Traffic từ mạng xã hội (phiên)</label>
+          <input type="number" name="socialTraffic" min="0" placeholder="VD: 300" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Lượt click Website (Search Console)</label>
+          <input type="number" name="gscClicks" min="0" placeholder="Mốc nền: 3820 · Mục tiêu: 4966" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Lượt xem Facebook</label>
+          <input type="number" name="fbViews" min="0" placeholder="Mục tiêu: ≥ 5000" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Lượt xem TikTok</label>
+          <input type="number" name="ttViews" min="0" placeholder="Mục tiêu: ≥ 5000" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-slate-700 mb-1">Mức hài lòng sau bán (thang 5)</label>
+          <input type="number" step="0.1" min="0" max="5" name="csat" placeholder="VD: 4.6" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </form>
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="btnResetData" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 cursor-pointer">
+          Khôi phục mặc định
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelModal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-300 cursor-pointer">
+            Hủy
+          </button>
+          <button id="btnSaveData" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 shadow-sm cursor-pointer">
+            Áp dụng & Tính lại
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ---------- CONSTANTS & STORAGE ----------
+    const STORAGE_KEY = 'tdll_bi_actuals_v1';
+    const GOOGLE_ADS_COST = 147415; // Chính xác từ 7 thẻ Google Ads (25/10 - 23/11/2026)
+
+    const fmtInt = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n));
+    const fmtDec = (n, d = 1) => new Intl.NumberFormat('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+    const fmtMoney = (n) => `${fmtInt(n)} đ`;
+
+    let actuals = loadActuals();
+    let currentKpiFilter = 'all';
+    let currentStFilter = 'all';
+    let currentAuditFilter = 'all';
+    const charts = {};
+
+    function loadActuals() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveActuals(obj) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+      } catch (e) {
+        console.warn('Không thể lưu localStorage:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 2800);
+    }
+
+    // ---------- 13 KPIs RENDERING ----------
+    function renderAllDynamic() {
+      const revDevice = numOrNull(actuals.revDevice);
+      const revService = numOrNull(actuals.revService);
+      const totalRev = (revDevice !== null || revService !== null) ? (revDevice || 0) + (revService || 0) : null;
+
+      const ordDevice = numOrNull(actuals.ordDevice);
+      const ordService = numOrNull(actuals.ordService);
+      const totalOrd = (ordDevice !== null || ordService !== null) ? (ordDevice || 0) + (ordService || 0) : null;
+
+      const ordOld = numOrNull(actuals.ordOld);
+      const quotes = numOrNull(actuals.quotes);
+      const traffic = numOrNull(actuals.traffic);
+      const socialTraffic = numOrNull(actuals.socialTraffic);
+      const gscClicks = numOrNull(actuals.gscClicks);
+      const fbViews = numOrNull(actuals.fbViews);
+      const ttViews = numOrNull(actuals.ttViews);
+      const csat = numOrNull(actuals.csat);
+
+      const hasAnyCustom = Object.values(actuals).some((v) => v !== null && v !== '' && v !== undefined);
+      document.getElementById('customDataBadge').classList.toggle('hidden', !hasAnyCustom);
+
+      // Update Scorecards
+      const scRevActual = document.getElementById('scRevActual');
+      const scRevBar = document.getElementById('scRevBar');
+      if (totalRev !== null) {
+        const pct = Math.min(100, (totalRev / 250000000) * 100);
+        scRevActual.textContent = `${fmtMoney(totalRev)} (${fmtDec(pct)}%)`;
+        scRevActual.className = 'font-bold text-blue-700';
+        scRevBar.style.width = `${pct}%`;
+      } else {
+        scRevActual.textContent = 'Chưa nhập CRM';
+        scRevActual.className = 'font-bold text-slate-400';
+        scRevBar.style.width = '0%';
+      }
+
+      const scOrdActual = document.getElementById('scOrdActual');
+      const scOrdBar = document.getElementById('scOrdBar');
+      if (totalOrd !== null) {
+        const pct = Math.min(100, (totalOrd / 68) * 100);
+        scOrdActual.textContent = `${fmtInt(totalOrd)} đơn (${fmtDec(pct)}%)`;
+        scOrdActual.className = 'font-bold text-teal-700';
+        scOrdBar.style.width = `${pct}%`;
+      } else {
+        scOrdActual.textContent = 'Chưa nhập CRM';
+        scOrdActual.className = 'font-bold text-slate-400';
+        scOrdBar.style.width = '0%';
+      }
+
+      const scQuotesActual = document.getElementById('scQuotesActual');
+      if (quotes !== null) {
+        scQuotesActual.textContent = `${fmtInt(quotes)} / 68 báo giá`;
+        scQuotesActual.className = 'font-bold text-slate-900';
+      } else {
+        scQuotesActual.textContent = 'Chưa nhập CRM';
+        scQuotesActual.className = 'font-bold text-slate-400';
+      }
+
+      const scMerActual = document.getElementById('scMerActual');
+      if (totalRev !== null) {
+        const mer = totalRev / GOOGLE_ADS_COST;
+        scMerActual.textContent = `${fmtDec(mer, 1)} lần (trên 147.415 đ Ads)`;
+        scMerActual.className = 'font-bold text-teal-700';
+      } else {
+        scMerActual.textContent = 'Chờ dữ liệu doanh thu';
+        scMerActual.className = 'font-bold text-slate-400';
+      }
+
+      // Channel status badges on Tab 3
+      updateChannelBadge('chFbStatus', fbViews !== null ? `${fmtInt(fbViews)} lượt xem` : null);
+      updateChannelBadge('chTtStatus', ttViews !== null ? `${fmtInt(ttViews)} lượt xem` : null);
+      updateChannelBadge('chCrmStatus', totalOrd !== null ? `${fmtInt(totalOrd)} đơn đã ghi nhận` : null);
+
+      // Derived metrics
+      const merVal = totalRev !== null ? totalRev / GOOGLE_ADS_COST : null;
+      const closeRate = (ordDevice !== null && quotes !== null && quotes > 0) ? (ordDevice / quotes) * 100 : null;
+      const socialPct = (socialTraffic !== null && traffic !== null && traffic > 0) ? (socialTraffic / traffic) * 100 : null;
+      const cplVal = (quotes !== null && quotes > 0) ? GOOGLE_ADS_COST / quotes : null;
+
+      const kpiRows = [
+        { id: 1, group: 'Kinh doanh', name: 'Doanh thu', target: '250 triệu đồng (T11: 150tr; T12: 100tr)', actualText: totalRev !== null ? fmtMoney(totalRev) : '—', pct: totalRev !== null ? (totalRev / 250000000) * 100 : null, tool: 'Zalo & Hotline', freq: 'Tuần' },
+        { id: 2, group: 'Kinh doanh', name: 'Số đơn hàng', target: '≥ 68 đơn (≥ 43 khách mới)', actualText: totalOrd !== null ? `${fmtInt(totalOrd)} đơn` : '—', pct: totalOrd !== null ? (totalOrd / 68) * 100 : null, tool: 'Đơn hàng, CRM', freq: 'Tuần' },
+        { id: 3, group: 'Kinh doanh', name: 'Doanh thu / Chi phí quảng cáo', target: '≥ 27 lần', actualText: merVal !== null ? `${fmtDec(merVal, 1)} lần` : '—', pct: merVal !== null ? (merVal / 27) * 100 : null, tool: 'Báo cáo chi phí', freq: 'Tháng' },
+        { id: 4, group: 'Marketing', name: 'Lượt truy cập chất lượng', target: '≥ 3.400 phiên', actualText: traffic !== null ? `${fmtInt(traffic)} phiên` : '—', pct: traffic !== null ? (traffic / 3400) * 100 : null, tool: 'GA4 (phiên tương tác)', freq: 'Tuần' },
+        { id: 5, group: 'Marketing', name: 'Yêu cầu báo giá đủ chuẩn', target: '≥ 68 yêu cầu', actualText: quotes !== null ? `${fmtInt(quotes)} yêu cầu` : '—', pct: quotes !== null ? (quotes / 68) * 100 : null, tool: 'Zalo, Hotline', freq: 'Tuần' },
+        { id: 6, group: 'Marketing', name: 'Tỷ lệ chốt từ báo giá (thiết bị)', target: '≥ 70%', actualText: closeRate !== null ? `${fmtDec(closeRate, 1)}%` : '—', pct: closeRate !== null ? (closeRate / 70) * 100 : null, tool: 'CRM', freq: 'Tháng' },
+        { id: 7, group: 'Marketing', name: 'Đơn từ khách cũ', target: '≥ 25 đơn', actualText: ordOld !== null ? `${fmtInt(ordOld)} đơn` : '—', pct: ordOld !== null ? (ordOld / 25) * 100 : null, tool: 'CRM', freq: 'Tháng' },
+        { id: 8, group: 'Marketing', name: 'Mức hài lòng sau bán', target: '≥ 4,5 / 5', actualText: csat !== null ? `${fmtDec(csat, 1)} / 5` : '—', pct: csat !== null ? (csat / 4.5) * 100 : null, tool: 'Khảo sát ngắn', freq: 'Cuối kỳ' },
+        { id: 9, group: 'Truyền thông', name: 'Lượt click website', target: '+30% (3.820 → 4.966)', actualText: gscClicks !== null ? `${fmtInt(gscClicks)} click` : '—', pct: gscClicks !== null ? (gscClicks / 4966) * 100 : null, tool: 'Search Console', freq: 'Tuần' },
+        { id: 10, group: 'Truyền thông', name: 'Lượt xem TikTok', target: '≥ 5.000 lượt', actualText: ttViews !== null ? `${fmtInt(ttViews)} lượt` : '—', pct: ttViews !== null ? (ttViews / 5000) * 100 : null, tool: 'TikTok Analytics', freq: 'Tuần' },
+        { id: 11, group: 'Truyền thông', name: 'Lượt xem Facebook', target: '≥ 5.000 lượt', actualText: fbViews !== null ? `${fmtInt(fbViews)} lượt` : '—', pct: fbViews !== null ? (fbViews / 5000) * 100 : null, tool: 'Meta Business Suite', freq: 'Tuần' },
+        { id: 12, group: 'Truyền thông', name: 'Lưu lượng Website từ MXH', target: '≥ 15% (≈ 510 phiên)', actualText: socialPct !== null ? `${fmtDec(socialPct, 1)}%` : '—', pct: socialPct !== null ? (socialPct / 15) * 100 : null, tool: 'GA4 (UTM)', freq: 'Tuần' },
+        { id: 13, group: 'Truyền thông', name: 'Chi phí mỗi yêu cầu báo giá', target: '≤ 500.000 đ (KH: 132.353 đ)', actualText: cplVal !== null ? fmtMoney(cplVal) : '—', pct: cplVal !== null ? (cplVal <= 500000 ? 100 : 40) : null, isReverse: true, cplRaw: cplVal, tool: 'Google Ads / TikTok / Meta', freq: 'Tuần' },
+      ];
+
+      const tbody = document.getElementById('kpiTableBody');
+      const filtered = currentKpiFilter === 'all' ? kpiRows : kpiRows.filter((r) => r.group === currentKpiFilter);
+      tbody.innerHTML = filtered.map((r) => {
+        const grpBadge = r.group === 'Kinh doanh'
+          ? 'bg-blue-50 text-blue-700'
+          : r.group === 'Marketing'
+          ? 'bg-teal-50 text-teal-700'
+          : 'bg-amber-50 text-amber-700';
+
+        let statusHtml = '<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500">Chờ dữ liệu</span>';
+        let progressHtml = '<span class="text-slate-400 text-xs">—</span>';
+
+        if (r.pct !== null) {
+          const capped = Math.min(100, Math.max(0, r.pct));
+          if (r.isReverse) {
+            const ok = r.cplRaw <= 500000;
+            statusHtml = ok
+              ? '<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Trong ngưỡng</span>'
+              : '<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">Vượt trần</span>';
+            progressHtml = `<div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${ok ? 'bg-emerald-500' : 'bg-red-500'}" style="width:${ok ? 100 : 100}%"></div></div>`;
+          } else {
+            const barColor = r.pct >= 100 ? 'bg-emerald-500' : r.pct >= 50 ? 'bg-blue-600' : 'bg-amber-500';
+            statusHtml = r.pct >= 100
+              ? '<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Đạt KPI</span>'
+              : '<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Đang chạy</span>';
+            progressHtml = `
+              <div class="flex items-center gap-2">
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width:${capped}%"></div></div>
+                <span class="text-[11px] font-semibold text-slate-700 w-10 text-right">${fmtDec(r.pct, 0)}%</span>
+              </div>`;
+          }
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-semibold text-slate-500">${r.id}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${grpBadge}">${r.group}</span></td>
+            <td class="py-3 px-4 font-semibold text-slate-900">${r.name}</td>
+            <td class="py-3 px-4 text-slate-700">${r.target}</td>
+            <td class="py-3 px-4 font-bold ${r.actualText === '—' ? 'text-slate-400' : 'text-blue-700'}">${r.actualText}</td>
+            <td class="py-3 px-4">${progressHtml}</td>
+            <td class="py-3 px-4 text-slate-600 text-xs">${r.tool}</td>
+            <td class="py-3 px-4 text-slate-500 text-xs">${r.freq}</td>
+            <td class="py-3 px-4">${statusHtml}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function numOrNull(v) {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function updateChannelBadge(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (text) {
+        el.textContent = text;
+        el.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700';
+      } else {
+        el.textContent = 'Chờ dữ liệu';
+        el.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600';
+      }
+    }
+
+    // ---------- SEARCH TERMS (TAB 2) ----------
+    const SEARCH_TERMS = [
+      { term: 'máy thủy bình', type: 'buy' },
+      { term: 'mua máy thủy bình', type: 'buy' },
+      { term: 'máy thủy bình laser', type: 'buy' },
+      { term: 'máy thủy bình sokkia', type: 'buy' },
+      { term: 'thông số kỹ thuật máy thủy bình', type: 'buy' },
+      { term: 'máy thuỷ bình', type: 'buy' },
+      { term: 'may thuy binh', type: 'buy' },
+      { term: 'máy thủy bình để làm gì', type: 'info' },
+      { term: 'máy thuỷ bình dùng làm gì', type: 'info' },
+      { term: 'bắn cao độ bằng máy thủy bình', type: 'info' },
+      { term: 'cách chỉnh máy thủy bình', type: 'info' },
+      { term: 'cách sử dụng máy thủy bình', type: 'info' },
+    ];
+
+    function renderSearchTerms() {
+      const box = document.getElementById('searchTermsContainer');
+      const items = currentStFilter === 'all' ? SEARCH_TERMS : SEARCH_TERMS.filter((i) => i.type === currentStFilter);
+      box.innerHTML = items.map((i) => {
+        const cls = i.type === 'buy'
+          ? 'bg-blue-50 text-blue-800 border-blue-200'
+          : 'bg-red-50 text-red-800 border-red-200';
+        const tag = i.type === 'buy' ? 'Ý định mua' : 'Hỏi kiến thức';
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border ${cls}">
+          <span>${i.term}</span>
+          <span class="text-[10px] opacity-75 font-semibold">· ${tag}</span>
+        </span>`;
+      }).join('');
+    }
+
+    // ---------- HEATMAPS (TAB 2) ----------
+    function renderDemoHeatmap() {
+      const ages = ['18–24', '25–34', '35–44', '45–54', '55–64', '65+'];
+      const rows = [
+        { label: 'Nam', vals: [2, 3, 5, 3, 1, 0.5] },
+        { label: 'Nữ', vals: [0, 1, 1.2, 1, 0, 0] },
+      ];
+      const colorFor = (v) => {
+        if (v === 0) return 'bg-slate-50 text-slate-300 border-slate-100';
+        if (v <= 0.6) return 'bg-blue-50 text-blue-700 border-blue-100';
+        if (v <= 1.5) return 'bg-blue-100 text-blue-800 border-blue-200';
+        if (v <= 2.5) return 'bg-blue-200 text-blue-900 border-blue-300';
+        if (v <= 3.5) return 'bg-blue-400 text-white border-blue-400';
+        return 'bg-blue-700 text-white border-blue-700';
+      };
+      const labelFor = (v) => v === 0 ? 'Không có' : v <= 0.6 ? 'Rất thấp' : v <= 1.5 ? 'Thấp' : v <= 2.5 ? 'Khá thấp' : v <= 3.5 ? 'Trung bình' : 'Cao nhất';
+
+      let html = '<table class="w-full text-xs border-separate border-spacing-1.5"><thead><tr><th class="w-12"></th>';
+      ages.forEach((a) => { html += `<th class="text-center font-semibold text-slate-500 pb-1">${a}</th>`; });
+      html += '</tr></thead><tbody>';
+      rows.forEach((r) => {
+        html += `<tr><td class="font-bold text-slate-700 pr-2 text-right">${r.label}</td>`;
+        r.vals.forEach((v, idx) => {
+          html += `<td title="${r.label} (${ages[idx]}): Mức hiển thị ${labelFor(v)}" class="hm-cell h-12 rounded-lg border text-center font-semibold cursor-default ${colorFor(v)}">${v === 0 ? '—' : labelFor(v)}</td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('demoHeatmap').innerHTML = html;
+    }
+
+    function renderDayHourHeatmap() {
+      const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      const matrix = {
+        CN: Array(24).fill(0),
+        T2: Array(24).fill(0),
+        T3: Array(24).fill(0),
+        T4: Array(24).fill(0),
+        T5: Array(24).fill(0),
+        T6: [0,0,0,0,0,0,0,0,0,0,0,0,0, 4,5,3,5,5,2,1,2,2,2,1.5],
+        T7: [0,0.5,0,0,0,0, 1.5,2,4.5,5,3,3.5,1,2,4,1, 0,0,0,0,0,0,0,0],
+      };
+      const bgFor = (v) => {
+        if (v === 0) return 'bg-slate-100';
+        if (v <= 1) return 'bg-blue-100';
+        if (v <= 2) return 'bg-blue-200';
+        if (v <= 3.5) return 'bg-blue-400';
+        if (v <= 4.5) return 'bg-blue-600';
+        return 'bg-blue-700';
+      };
+
+      let html = '<div class="min-w-[520px]"><div class="grid grid-cols-[36px_repeat(24,minmax(0,1fr))] gap-1 items-center text-[10px] text-slate-400 mb-1"><div></div>';
+      for (let h = 0; h < 24; h++) {
+        html += `<div class="text-center">${h % 3 === 0 ? h + 'h' : ''}</div>`;
+      }
+      html += '</div>';
+      days.forEach((d) => {
+        html += `<div class="grid grid-cols-[36px_repeat(24,minmax(0,1fr))] gap-1 items-center mb-1">
+          <div class="text-[11px] font-bold text-slate-600 text-right pr-1.5">${d}</div>`;
+        matrix[d].forEach((v, h) => {
+          html += `<div title="${d} · ${String(h).padStart(2,'0')}h00–${String(h+1).padStart(2,'0')}h00: Mức hiển thị ${v}/5" class="hm-cell h-5 rounded ${bgFor(v)}"></div>`;
+        });
+        html += '</div>';
+      });
+      html += '</div>';
+      document.getElementById('dayHourHeatmap').innerHTML = html;
+    }
+
+    // ---------- AUDIT CARDS (TAB 4) ----------
+    const AUDIT_ITEMS = [
+      {
+        priority: 'KHẨN CẤP',
+        title: 'Tỷ lệ chuyển đổi Google Ads = 0,00%',
+        desc: '16 lượt nhấp vào quảng cáo tìm kiếm nhưng hệ thống ghi nhận 0 chuyển đổi. Khả năng cao chưa gắn hoặc chưa đồng bộ sự kiện click nút Gọi, click Zalo, gửi Form báo giá từ GTM → GA4 → Google Ads.',
+        action: 'Kiểm tra ngay GTM, kích hoạt tracking sự kiện click Hotline/Zalo & Form báo giá, nhập Conversion vào Google Ads trước khi tăng ngân sách.'
+      },
+      {
+        priority: 'KHẨN CẤP',
+        title: 'Mẫu quảng cáo lệch Tên miền & Chính sách với Đề án',
+        desc: 'Mẫu Ads đang dẫn về maytracdia.store và ghi "Bảo hành lên tới 3 năm, hiệu chỉnh kiểm nghiệm miễn phí 12 tháng", mâu thuẫn với đề án (tracdialelinh.com và chính sách kiểm định/bảo hành tới 5 năm).',
+        action: 'Hợp nhất 1 tên miền đích duy nhất (tracdialelinh.com) và thống nhất thông điệp bảo hành/kiểm định trên toàn bộ Ads, Website và tư vấn bán hàng.'
+      },
+      {
+        priority: 'CAO',
+        title: 'Lọt 5/12 cụm từ tìm kiếm dạng hỏi kiến thức',
+        desc: 'Chạy khớp cụm từ rộng ("thủy bình") khiến quảng cáo hiển thị cho các truy vấn không có ý định mua ("để làm gì", "cách chỉnh", "cách sử dụng", "bắn cao độ") với CPC TB ~9.213 đ/nhấp.',
+        action: 'Thêm ngay bộ từ khóa phủ định vào chiến dịch Google Ads; chuyển toàn bộ chủ đề hướng dẫn này sang bài SEO Website và video ngắn TikTok/YouTube.'
+      },
+      {
+        priority: 'CAO',
+        title: 'Tiến độ giải ngân mới đạt 1,64% & lịch chạy chỉ có T6–T7',
+        desc: 'Chi phí thực tế mới đạt 147.415 đ / 9.000.000 đ kế hoạch; heatmap chỉ có hiển thị vào chiều Thứ 6 và Thứ 7, hoàn toàn trống từ Chủ nhật đến Thứ 5.',
+        action: 'Mở rộng lịch phân phối sang T2–T6 giờ hành chính (08h00–17h30) và mở thêm nhóm quảng cáo cho máy GNSS RTK, toàn đạc điện tử và dịch vụ hiệu chuẩn.'
+      },
+      {
+        priority: 'TRUNG BÌNH',
+        title: 'Tối ưu theo Thiết bị & Chân dung Khách hàng',
+        desc: 'Desktop mang về 68,8% lượt nhấp (CTR ước tính ~15,1%, gấp đôi Mobile ~7,1%); nhóm hiển thị đậm nhất là Nam 35–44 tuổi (già dặn hơn Persona 32 tuổi).',
+        action: 'Điều chỉnh tăng giá thầu Desktop +15%, kiểm tra trải nghiệm nút gọi/Zalo trên Mobile và giữ tông giọng nội dung thực chiến, đĩnh đạc.'
+      },
+      {
+        priority: 'TRUNG BÌNH',
+        title: 'Đồng bộ nội bộ tài liệu báo cáo (Phần 1–6)',
+        desc: 'Tồn tại lệch số liệu phễu giữa Phần 4 (3.400 traffic / 68 báo giá) với Phần 6.1–6.2 (2.900 / 6.300 traffic); mốc ngày bảng 1.4 chưa khớp 4.1.6; tổng bài chuyên môn mới đạt 54,2% (< 60%).',
+        action: 'Chốt 1 bộ số liệu phễu chuẩn (68 báo giá / 3.400 traffic), đồng bộ mốc ngày REAN và tăng thêm 2 bài chuyên môn để đạt ≥ 60%.'
+      }
+    ];
+
+    function renderAuditCards() {
+      const box = document.getElementById('auditCardsContainer');
+      const items = currentAuditFilter === 'all' ? AUDIT_ITEMS : AUDIT_ITEMS.filter((i) => i.priority === currentAuditFilter);
+      box.innerHTML = items.map((i, idx) => {
+        const badge = i.priority === 'KHẨN CẤP'
+          ? 'bg-red-100 text-red-700 border-red-200'
+          : i.priority === 'CAO'
+          ? 'bg-amber-100 text-amber-800 border-amber-200'
+          : 'bg-blue-100 text-blue-700 border-blue-200';
+        const borderL = i.priority === 'KHẨN CẤP'
+          ? 'border-l-red-600'
+          : i.priority === 'CAO'
+          ? 'border-l-amber-500'
+          : 'border-l-blue-600';
+        return `
+          <div class="bi-card bg-white rounded-2xl border border-slate-200 border-l-4 ${borderL} p-5 shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge}">${i.priority}</span>
+                <span class="text-xs font-semibold text-slate-400">Hạng mục #${idx + 1}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">${i.title}</h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${i.desc}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 text-xs text-slate-800">
+              <strong class="text-teal-700">Hành động đề xuất:</strong> ${i.action}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ---------- CHART.JS INITIALIZATION ----------
+    function initCharts() {
+      if (typeof Chart === 'undefined') {
+        console.warn('Chart.js chưa sẵn sàng, sẽ thử khởi tạo lại sau khi trang tải xong.');
+        return;
+      }
+      if (charts.rean) return; // Tránh khởi tạo trùng lặp
+      try {
+        Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';
+        Chart.defaults.color = '#475569';
+
+        // 1. REAN Combo Chart
+        charts.rean = new Chart(document.getElementById('chartReanCombo'), {
+          type: 'bar',
+          data: {
+            labels: [
+              'Phase 1: REACH (26/10–05/11)',
+              'Phase 2: ENGAGE (06/11–25/11)',
+              'Phase 3: ACTIVATE & NURTURE (26/11–20/12)'
+            ],
+          datasets: [
+            {
+              label: 'Doanh thu mục tiêu (triệu đ)',
+              data: [21, 88, 141],
+              backgroundColor: '#1D4ED8',
+              borderRadius: 8,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Ngân sách Ads (triệu đ)',
+              data: [2.5, 2.5, 4.0],
+              backgroundColor: '#0F766E',
+              borderRadius: 8,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Số đơn hàng mục tiêu',
+              data: [6, 23, 39],
+              type: 'line',
+              borderColor: '#D97706',
+              backgroundColor: '#D97706',
+              borderWidth: 3,
+              pointRadius: 5,
+              tension: 0.25,
+              yAxisID: 'y1',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Triệu VNĐ' }, grid: { color: '#F1F5F9' } },
+            y1: { beginAtZero: true, position: 'right', title: { display: true, text: 'Số đơn' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // 2. Budget Doughnut
+      charts.budget = new Chart(document.getElementById('chartBudgetDoughnut'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Google Search Ads (9,0tr)', 'Chuẩn hóa Website & KT (0,6tr)', 'Sản xuất nội dung (0,6tr)', 'Dự phòng phát sinh (0,4tr)'],
+          datasets: [{
+            data: [9000000, 600000, 600000, 400000],
+            backgroundColor: ['#1D4ED8', '#0F766E', '#F59E0B', '#94A3B8'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF',
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 3. Devices Grouped Bar
+      charts.devices = new Chart(document.getElementById('chartDevices'), {
+        type: 'bar',
+        data: {
+          labels: ['Chi phí (%)', 'Lượt hiển thị (%)', 'Lần nhấp (%)'],
+          datasets: [
+            { label: 'Máy tính (Desktop)', data: [69.0, 51.0, 68.8], backgroundColor: '#1D4ED8', borderRadius: 6 },
+            { label: 'Di động (Mobile)', data: [31.0, 49.0, 31.3], backgroundColor: '#0F766E', borderRadius: 6 },
+            { label: 'Máy tính bảng (Tablet)', data: [0, 0, 0], backgroundColor: '#DC2626', borderRadius: 6 }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { x: { max: 100, ticks: { callback: (v) => v + '%' }, grid: { color: '#F1F5F9' } } }
+        }
+      });
+
+      // 4. Content Pillars Stacked Bar
+      charts.pillars = new Chart(document.getElementById('chartPillars'), {
+        type: 'bar',
+        data: {
+          labels: ['Phase 1: REACH', 'Phase 2: ENGAGE', 'Phase 3: ACTIVATE & NURTURE'],
+          datasets: [
+            { label: 'Pillar a: Kiến thức & HDSD', data: [35, 40, 20], backgroundColor: '#1D4ED8' },
+            { label: 'Pillar b: Giải pháp & Tư vấn', data: [25, 25, 20], backgroundColor: '#0F766E' },
+            { label: 'Pillar c: Uy tín & Hậu mãi', data: [35, 30, 35], backgroundColor: '#F59E0B' },
+            { label: 'Pillar d: Kích cầu & Ưu đãi', data: [5, 5, 25], backgroundColor: '#DC2626' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true, max: 100, ticks: { callback: (v) => v + '%' }, grid: { color: '#F1F5F9' } }
+          }
+        }
+      });
+      } catch (err) {
+        console.error('Lỗi khi khởi tạo biểu đồ Chart.js:', err);
+      }
+    }
+
+    // ---------- EVENTS & INTERACTIONS ----------
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(target).classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = 'tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900';
+        });
+        btn.className = 'tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-blue-700 text-white shadow-sm';
+
+        // Resize visible charts smoothly
+        setTimeout(() => {
+          Object.values(charts).forEach((c) => c && c.resize());
+        }, 40);
+      });
+    });
+
+    // KPI Filter
+    document.querySelectorAll('.kpi-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentKpiFilter = btn.dataset.kpiFilter;
+        document.querySelectorAll('.kpi-filter-btn').forEach((b) => {
+          b.className = 'kpi-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+        });
+        btn.className = 'kpi-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 text-white cursor-pointer';
+        renderAllDynamic();
+      });
+    });
+
+    // Search Terms Filter
+    document.querySelectorAll('.st-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentStFilter = btn.dataset.stFilter;
+        document.querySelectorAll('.st-filter-btn').forEach((b) => {
+          b.className = 'st-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 cursor-pointer';
+        });
+        btn.className = 'st-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-700 text-white cursor-pointer';
+        renderSearchTerms();
+      });
+    });
+
+    // Audit Filter
+    document.querySelectorAll('.audit-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentAuditFilter = btn.dataset.auditFilter;
+        document.querySelectorAll('.audit-filter-btn').forEach((b) => b.classList.remove('ring-2', 'ring-offset-1', 'ring-blue-600'));
+        btn.classList.add('ring-2', 'ring-offset-1', 'ring-blue-600');
+        renderAuditCards();
+      });
+    });
+
+    // Copy Negative Keywords (using execCommand for iFrame compatibility)
+    document.getElementById('btnCopyNeg').addEventListener('click', () => {
+      const text = document.getElementById('negKeywordsText').textContent.trim();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép danh sách từ khóa phủ định!');
+      } catch {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen để copy.');
+      }
+      document.body.removeChild(ta);
+    });
+
+    // Print
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    // Modal Open / Close / Save / Reset
+    const modal = document.getElementById('dataModal');
+    const form = document.getElementById('actualDataForm');
+
+    function openModal() {
+      Array.from(form.elements).forEach((el) => {
+        if (el.name) el.value = actuals[el.name] ?? '';
+      });
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btnOpenModal').addEventListener('click', openModal);
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.getElementById('btnSaveData').addEventListener('click', () => {
+      const next = {};
+      Array.from(form.elements).forEach((el) => {
+        if (el.name && el.value !== '') next[el.name] = Number(el.value);
+      });
+      actuals = next;
+      saveActuals(actuals);
+      renderAllDynamic();
+      closeModal();
+      showToast('Đã cập nhật số liệu thực tế và tính lại toàn bộ KPI!');
+    });
+
+    document.getElementById('btnResetData').addEventListener('click', () => {
+      actuals = {};
+      saveActuals(actuals);
+      renderAllDynamic();
+      closeModal();
+      showToast('Đã khôi phục về trạng thái mặc định (chỉ giữ dữ liệu Google Ads).');
+    });
+
+    // ---------- BOOT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTailwindConfig();
+      initCharts();
+      renderAllDynamic();
+      renderSearchTerms();
+      renderDemoHeatmap();
+      renderDayHourHeatmap();
+      renderAuditCards();
+    });
+
+    // Dự phòng nếu CDN Chart.js hoặc Tailwind tải chậm hơn DOMContentLoaded
+    window.addEventListener('load', () => {
+      applyTailwindConfig();
+      initCharts();
+    });
+  </script>
+</body>
+</html>
